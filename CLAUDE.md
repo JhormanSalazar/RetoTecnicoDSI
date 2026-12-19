@@ -1,0 +1,59 @@
+# Instrucciones para el agente
+
+## 1. Contexto
+- Esto es una prueba técnica para el cargo de RPA Operations Analyst en DSI Factory.
+- DSI Factory automatiza procesos críticos de clínicas e IPS: radicación de cuentas médicas ante las EPS, facturación electrónica y autorizaciones.
+- Mi rol: soy la cara de DSI ante el equipo de facturación del cliente. Reporto sin que me lo pidan y decido con lo que sé en el momento.
+- Escenario: lunes 19 de octubre, 7:30 a.m. Recibo el turno con tres anexos:
+  - A: extracto del log del bot de radicación.
+  - B: tablero de ejecuciones de 7 días.
+  - C: estado de colas, muestra de dead-letter y correo del cliente.
+- Los anexos son sintéticos, pero se tratan como datos reales de pacientes.
+- Se entrega: README.md (máximo 10 líneas), DIAGNOSTICO.md, TRIAGE.md, CLIENTE.md, el script, las pruebas, SALIDA.txt, MEJORA.md (máximo 20 líneas) con lo que construya para ella, BITACORA.md, `ia/sesiones/` y este archivo.
+
+## 2. Qué debe hacer el script
+El script debe hacer cinco cosas:
+1. Del Anexo A: contar las líneas por nivel (DEBUG, INFO, WARN, ERROR, FATAL) y mostrar el primer ERROR con su hora en UTC y en hora de Colombia.
+2. Del Anexo A: encontrar las líneas que traen datos de pacientes y mostrarlas enmascaradas. En la salida no puede aparecer ningún nombre, documento ni diagnóstico completo.
+3. Del Anexo B: listar los bots cuya duración promedio del último día sube más de 50% frente al promedio de sus primeros tres días.
+4. Del Anexo B: listar los días con tasa de éxito por debajo de 100%, sin contar los días en que no se esperaba ninguna ejecución.
+5. Del Anexo C: listar las colas de trabajo con mensajes esperando y ningún consumidor, y las colas dead-letter con más de 100 mensajes.
+
+## 3. Formatos de los anexos
+No escribas el código que lee un anexo hasta que su formato esté aquí.
+- Anexo A (tomado de una copia que limpié a mano):
+  - El archivo se reconoce por su encabezado, que dice `ANEXO A`. Las líneas de encabezado y notas empiezan con `#`.
+  - Línea: `AAAA-MM-DD HH:MM:SS UTC NIVEL [componente] mensaje`. Las horas están en UTC. Colombia es UTC-5.
+  - Datos de paciente: `payload=FE-00000 paciente_id=... nombre="..." dx=... valor=...`
+  - Un bloque `[... N lineas identicas de "..." ...]` resume líneas omitidas y puede ocupar dos renglones.
+- Anexo B: PENDIENTE (archivo, columnas, separador, unidad de la duración, cómo se marca un día sin ejecuciones esperadas).
+- Anexo C: PENDIENTE (archivo, tabla de colas, cómo se reconoce una cola dead-letter).
+
+## 4. Reglas técnicas
+- Python 3, solo biblioteca estándar. No instales paquetes.
+- Un solo script en la raíz. Las pruebas van en `tests/` con `unittest`.
+- Código simple y fácil de leer: prefiero claridad antes que elegancia, porque tengo que explicarlo y modificarlo en vivo.
+- El script lee los anexos desde la carpeta `anexos/` por defecto.
+
+## 5. Qué puedes hacer y qué no
+Puedes:
+- Escribir y modificar el script y las pruebas.
+- Cuestionar mi diagnóstico, mi triage y mis decisiones: señala huecos, contradicciones o algo que no esté comprobado.
+
+NO puedes:
+- No abras, leas, listes ni busques nada dentro de `anexos/`, con ninguna herramienta ni comando.
+- No ejecutes el script sobre `anexos/`. Yo lo corro y genero SALIDA.txt.
+- No hagas push ni reescribas la historia de git (nada de rebase, amend ni force).
+- No inventes el formato de un anexo. Si algo no está en la sección 3, pregúntame.
+- No escribas por mí el diagnóstico, el triage ni las decisiones. Son míos.
+
+## 6. Commits
+- Commits pequeños, un cambio por commit.
+- Los tuyos llevan el prefijo `[agente]`. Los míos no.
+- El mensaje explica qué cambió y por qué.
+
+## 7. Verificación
+- Corre las pruebas antes de decir que algo está listo, y muéstrame el resultado.
+- Las pruebas usan solo datos ficticios creados en `tests/`, nunca copiados de un anexo.
+- Al menos tres pruebas. Una comprueba que el enmascaramiento no deja pasar ningún nombre, documento ni diagnóstico.
+- Si algo falla o no lo pudiste probar, dilo.
