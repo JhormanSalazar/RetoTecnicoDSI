@@ -1,2 +1,5 @@
 # Ignoramos la carpeta de anexos ya que contiene datos sensibles.
 anexos/
+
+# Ignoramos el enunciado
+ENUNCIADO.md
