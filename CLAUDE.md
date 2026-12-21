@@ -26,7 +26,13 @@ No escribas el código que lee un anexo hasta que su formato esté aquí.
   - Línea: `AAAA-MM-DD HH:MM:SS UTC NIVEL [componente] mensaje`. Las horas están en UTC. Colombia es UTC-5.
   - Datos de paciente: `payload=FE-00000 paciente_id=... nombre="..." dx=... valor=...`
   - Un bloque `[... N lineas identicas de "..." ...]` resume líneas omitidas y puede ocupar dos renglones.
-- Anexo B: PENDIENTE (archivo, columnas, separador, unidad de la duración, cómo se marca un día sin ejecuciones esperadas).
+- Anexo B: CSV separado por comas, una fila por bot y día.
+  - Columnas: `bot,cliente,nivel_servicio,schedule_esperado,fecha,ejecuciones_esperadas,ejecuciones_ok,ejecuciones_error,tasa_exito,duracion_promedio_min`
+  - Ejemplo: `bot_radicacion_eps,Oculto,Elite,diario 02:00,2026-10-13,1,1,0,100%,71`
+  - El nombre del cliente no se muestra: sale como `Cliente 1`, `Cliente 2`.
+  - Otros horarios: `cada 2h L-D`, `cada 4h L-D`. El archivo no dice a qué hora empiezan.
+  - Supuesto: el horario está en UTC. El archivo no lo dice.
+  - Sin confirmar: cómo se escribe un día sin ejecuciones esperadas.
 - Anexo C: PENDIENTE (archivo, tabla de colas, cómo se reconoce una cola dead-letter).
 
 ## 4. Reglas técnicas

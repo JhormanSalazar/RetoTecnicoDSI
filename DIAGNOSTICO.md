@@ -24,16 +24,37 @@ El log está en UTC. Colombia es UTC-5, por eso la ejecución del 17 de octubre 
 
 ## 2. Causa raíz
 
-PENDIENTE
+**El proceso del bot fue consumiendo casi toda la memoria del servidor `ec2-prod-rpa-03` mientras procesaba el lote, hasta que el sistema operativo lo mató (out of memory).** La memoria subió de 91% a 96% y a 99% en los 17 minutos previos a la caída. Al morir, el bot usaba 14.8 de 16 GB, el 92% del total.
+
+El log no dice por qué creció el consumo.
 
 ## 3. Qué es el mismo incidente y qué es independiente
 
-PENDIENTE
+**Relación sin confirmar: la base de datos `rpa-prod-db` dejó de responder.** No causó la caída del bot, porque el primer fallo de conexión aparece 8 segundos después. Su efecto fue impedir que el bot se recuperara, hasta agotar los 5 intentos. No puedo afirmar si es parte del mismo incidente:
+
+- **A favor de que sea independiente:** al morir el bot la memoria se liberó, y la base siguió sin responder durante 31 minutos. La falta de memoria no lo explica.
+- **A favor de que esté relacionada:** falla justo después de la caída, y según la nota del Anexo A el patrón se repitió el 18 y el 19. Es raro que dos fallas independientes coincidan tres veces seguidas.
+
+El log no muestra por qué dejó de responder. Se lo preguntaría a quien administra la base de datos: si estuvo caída en esa ventana y si quedaron conexiones abiertas del bot.
 
 ## 4. Qué parece un problema y no lo es, y qué no lo parece y sí lo es
 
-PENDIENTE
+**Parece un problema y no lo es:** PENDIENTE
+
+**No lo parece y sí lo es:**
+- **El log expone datos de pacientes.** Dos líneas DEBUG muestran el documento, el nombre y el diagnóstico sin enmascarar. Pasan desapercibidas porque esas facturas se radicaron bien. El log debería enmascarar esos datos.
+- **El bot arranca antes de lo programado.** El tablero lo programa a las 02:00 y el log del 17 de octubre lo muestra arrancando a las 01:50:02 UTC, 10 minutos antes. No hay evidencia de que haya causado esta caída, pero puede traer problemas más adelante, por ejemplo si coincide con otro proceso. Falta confirmar si el adelanto es intencional.
+- **El tablero no dice en qué zona horaria está.** El log sí lo indica. Sin ese dato, la misma ejecución se puede leer con 5 horas de diferencia e incluso en otro día. El tablero debería mostrar la zona de forma explícita.
 
 ## 5. Cómo lo comprobé
 
-PENDIENTE
+**Causa raíz: ¿la memoria la agotó el bot u otros bots en paralelo?**
+- **Hipótesis:** había más bots de los debidos corriendo al mismo tiempo y entre todos sobrecargaron el servidor.
+- **Prueba:** con `resumen_turno.py` crucé el horario y la duración de cada bot del tablero con los del bot de radicación, día por día. También revisé en el log cuánta memoria usaba el proceso que mató el sistema.
+- **Resultado:** la descarté. Ningún bot con hora fija coincidió con el de radicación, ni en los días buenos ni en los que falló. El propio bot usaba el 92% de la memoria al caer.
+- **Límite:** `bot_autorizaciones` (cada 4 horas) y `bot_facturacion_electronica` (cada 2 horas) no se pudieron ubicar, porque el tablero no da su hora exacta. Tampoco dice en qué servidor corre cada bot.
+
+**Zona horaria: ¿en qué hora está el tablero?**
+- **Hipótesis:** está en UTC, como es habitual en los servidores.
+- **Prueba:** busqué en el tablero la ejecución del log, que empezó el 17 de octubre a las 01:50 UTC (16 de octubre en Colombia) y duró 72.8 minutos.
+- **Resultado:** coincide con UTC. El tablero la registra el 17 de octubre, fallida y con 73 minutos. El 16 de octubre aparece exitosa y con 70 minutos. Es un indicio fuerte, pero lo confirmaría con quien administra el tablero.
