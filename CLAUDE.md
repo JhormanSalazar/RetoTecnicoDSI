@@ -32,7 +32,7 @@ No escribas el código que lee un anexo hasta que su formato esté aquí.
   - El nombre del cliente no se muestra: sale como `Cliente 1`, `Cliente 2`.
   - Otros horarios: `cada 2h L-D`, `cada 4h L-D`. El archivo no dice a qué hora empiezan.
   - Supuesto: el horario está en UTC. El archivo no lo dice.
-  - Sin confirmar: cómo se escribe un día sin ejecuciones esperadas.
+  - Un día sin ejecuciones esperadas trae `ejecuciones_esperadas` en 0 y `tasa_exito` en 0%, aunque nada haya fallado.
 - Anexo C: PENDIENTE (archivo, tabla de colas, cómo se reconoce una cola dead-letter).
 
 ## 4. Reglas técnicas

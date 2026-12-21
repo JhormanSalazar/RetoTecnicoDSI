@@ -97,12 +97,13 @@ COLUMNAS = (
 )
 
 # bot_radicacion_eps no se esperaba el dia 4 y falla el 5. bot_nuevo tiene un solo dia.
+# Un dia sin ejecuciones esperadas trae tasa 0% aunque nada haya fallado.
 TABLERO = f"""\
 {COLUMNAS}
 bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-01,1,1,0,100%,60
 bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-02,1,1,0,100%,60
 bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-03,1,1,0,100%,60
-bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-04,0,0,0,-,-
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-04,0,0,0,0%,-
 bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-05,1,0,1,0%,91
 bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-01,1,1,0,100%,10
 bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-02,1,1,0,100%,10
