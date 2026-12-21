@@ -50,6 +50,7 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 | Lentitud del portal de la EPS | Parece consecuencia de la memoria. Pido los logs de los otros bots a esa hora | Dirección de Operaciones de Producto |
 | Duración de `bot_autorizaciones` | No sé si hubo un cambio en el bot el 17 de octubre | RPA developer |
 | Memoria del bot de radicación | Lo más probable es un error de desarrollo. Abro un ticket para que lo revise y lo corrija | RPA developer |
+| NIT de `bot_facturacion_electronica` | Los 3200 mensajes de su dead-letter repiten `BUSINESS_RULE_INVALID_NIT`. No sé si el NIT viene del cliente o de algo interno de DSI, ni si cambió algo en el bot desde el 15 de octubre. Abro un ticket | RPA developer |
 
 ## Qué decidí sin consultarle a la IA
 - El agente señaló la subida de duración de `bot_autorizaciones`; yo decidí cómo clasificarla y a quién preguntarle.
