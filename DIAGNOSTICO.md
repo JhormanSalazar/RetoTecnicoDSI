@@ -13,6 +13,8 @@ El log está en UTC. Colombia es UTC-5, por eso la ejecución del 17 de octubre 
 | 01:50:11 | 20:50:11 | Recibe un lote de 1842 facturas pendientes. |
 | 02:11:03 | 21:11:03 | Lleva 700 facturas radicadas. |
 | 02:14:08 | 21:14:08 | Primera señal de alarma: la memoria del servidor llega al 91% (14.6 de 16 GB). |
+| 02:22:40 | 21:22:40 | La memoria sube al 96% (15.4 de 16 GB). |
+| 02:24:17 | 21:24:17 | El bot reporta que el portal de la EPS responde lento: 8.4 segundos, cuando lo habitual es 1.2. |
 | 02:31:14 | 21:31:14 | El servidor se queda sin memoria y el sistema mata el proceso del bot. Última factura confirmada: FE-89013. |
 | 02:31:15 | 21:31:15 | El supervisor detecta la caída y reinicia el worker (intento 1 de 5). |
 | 02:31:22 | 21:31:22 | Primer fallo de conexión con la base de datos `rpa-prod-db`. |
@@ -21,6 +23,8 @@ El log está en UTC. Colombia es UTC-5, por eso la ejecución del 17 de octubre 
 | 03:02:50 | 22:02:50 | La ejecución termina en estado FAILED. |
 
 **18 y 19 de octubre:** según la nota del Anexo A, el log de esos días contiene el mismo patrón y el bot no volvió a completar una ejecución.
+
+**Por confirmar: la lentitud del portal de la EPS.** Aparece 2 minutos después de que la memoria llega al 96%, así que parece una consecuencia de la sobrecarga del servidor. Pero el log de un solo bot no basta para descartar que el portal estuviera lento para todos. Le pediría a la Dirección de Operaciones de Producto los logs de los demás bots a esa misma hora, empezando por `bot_autorizaciones` (ver sección 4), para ver si también registraron el aviso.
 
 ## 2. Causa raíz
 
@@ -45,6 +49,9 @@ El log no muestra por qué dejó de responder. Se lo preguntaría a quien admini
 - **El log expone datos de pacientes.** Dos líneas DEBUG muestran el documento, el nombre y el diagnóstico sin enmascarar. Pasan desapercibidas porque esas facturas se radicaron bien. El log debería enmascarar esos datos.
 - **El bot arranca antes de lo programado.** El tablero lo programa a las 02:00 y el log del 17 de octubre lo muestra arrancando a las 01:50:02 UTC, 10 minutos antes. No hay evidencia de que haya causado esta caída, pero puede traer problemas más adelante, por ejemplo si coincide con otro proceso. Falta confirmar si el adelanto es intencional.
 - **El tablero no dice en qué zona horaria está.** El log sí lo indica. Sin ese dato, la misma ejecución se puede leer con 5 horas de diferencia e incluso en otro día. El tablero debería mostrar la zona de forma explícita.
+- **`bot_autorizaciones` tarda el doble, pero nunca falla.** Su duración promedio pasó de 22 minutos en sus primeros tres días a 38 el 17 de octubre y a 44 el 19. Su tasa de éxito se mantiene en 100%, así que quien mire solo las fallas no lo nota. Para saber si se debe a la lentitud del portal de la EPS o a un cambio en el bot, pediría:
+  - **A la Dirección de Operaciones de Producto:** los logs del bot, para ver si registra el mismo aviso de lentitud del portal.
+  - **Al RPA developer:** si hizo algún cambio en el bot que haya entrado en vigencia el 17 de octubre.
 
 ## 5. Cómo lo comprobé
 
