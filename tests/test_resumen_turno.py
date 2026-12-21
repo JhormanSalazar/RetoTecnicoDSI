@@ -91,12 +91,83 @@ class PruebasEnmascaramiento(unittest.TestCase):
         self.assertEqual(rt.linea_segura(linea), linea)
 
 
+COLUMNAS = (
+    "bot,cliente,nivel_servicio,schedule_esperado,fecha,ejecuciones_esperadas,"
+    "ejecuciones_ok,ejecuciones_error,tasa_exito,duracion_promedio_min"
+)
+
+# El bot caido falla el dia 5. bot_nuevo solo corre ese dia.
+TABLERO = f"""\
+{COLUMNAS}
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-01,1,1,0,100%,60
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-02,1,1,0,100%,60
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-03,1,1,0,100%,60
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-04,0,0,0,-,-
+bot_radicacion_eps,Clinica Inventada,Elite,diario 02:00,2030-01-05,1,0,1,0%,91
+bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-01,1,1,0,100%,10
+bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-02,1,1,0,100%,10
+bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-03,1,1,0,100%,10
+bot_fijo,IPS Ficticia,Basico,diario 02:30,2030-01-05,1,1,0,100%,15
+bot_nuevo,IPS Ficticia,Basico,diario 23:30,2030-01-04,1,1,0,100%,180
+bot_lejano,IPS Ficticia,Basico,diario 15:00,2030-01-05,1,1,0,100%,30
+bot_frecuente,IPS Ficticia,Basico,cada 15 min,2030-01-05,96,95,1,99%,2
+""".splitlines()
+
+
+class PruebasTablero(unittest.TestCase):
+    def setUp(self):
+        self.filas = rt.leer_tablero(TABLERO)
+
+    def test_el_resumen_no_muestra_nombres_de_clientes(self):
+        resumen = rt.resumen_anexo_b(TABLERO)
+        self.assertNotIn("Inventada", resumen)
+        self.assertNotIn("Ficticia", resumen)
+        self.assertIn("bot_radicacion_eps (Cliente 1)", resumen)
+
+    def test_subida_de_duracion_mayor_a_50_por_ciento(self):
+        subidas, sin_datos = rt.subidas_de_duracion(self.filas)
+        # bot_fijo sube justo 50% (de 10 a 15), asi que no debe aparecer.
+        self.assertEqual([s[0] for s in subidas], ["bot_radicacion_eps (Cliente 1)"])
+        self.assertAlmostEqual(subidas[0][3], 51.67, places=2)
+        self.assertIn("bot_nuevo (Cliente 2)", sin_datos)
+
+    def test_dias_con_fallas_ignora_dias_sin_ejecuciones_esperadas(self):
+        fallas = [(f["bot"], f["fecha"].day) for f in rt.dias_con_fallas(self.filas)]
+        self.assertEqual(
+            fallas,
+            [("bot_radicacion_eps (Cliente 1)", 5), ("bot_frecuente (Cliente 2)", 5)],
+        )
+
+    def test_bots_en_paralelo(self):
+        dias, sin_ubicar = rt.bots_en_paralelo(self.filas)
+        self.assertEqual([d["fecha"].day for d in dias], [1, 2, 3, 5])
+        self.assertEqual(dias[0]["coinciden"], {"bot_fijo (Cliente 2)": 10})
+        # bot_nuevo empieza a las 23:30 del dia 4 y termina a las 02:30 del dia 5.
+        self.assertTrue(dias[3]["fallo"])
+        self.assertEqual(
+            dias[3]["coinciden"],
+            {"bot_fijo (Cliente 2)": 15, "bot_nuevo (Cliente 2)": 30},
+        )
+        self.assertEqual(sin_ubicar, [("bot_frecuente (Cliente 2)", "cada 15 min")])
+
+    def test_senala_los_que_solo_coinciden_en_dias_con_fallo(self):
+        resumen = rt.resumen_anexo_b(TABLERO)
+        self.assertIn("Coinciden solo en dias con fallo: bot_nuevo (Cliente 2)\n", resumen)
+
+    def test_si_falta_la_duracion_usa_la_mayor_del_bot(self):
+        sin_duracion = [l.replace("0%,91", "0%,-") for l in TABLERO]
+        dias, _ = rt.bots_en_paralelo(rt.leer_tablero(sin_duracion))
+        inicio, fin = dias[3]["ventana"]
+        self.assertEqual((fin - inicio).total_seconds() / 60, 60)
+
+
 class PruebasBuscarAnexo(unittest.TestCase):
-    def test_encuentra_el_archivo_por_su_encabezado(self):
+    def test_encuentra_cada_archivo_por_su_encabezado(self):
         with tempfile.TemporaryDirectory() as carpeta:
             Path(carpeta, "uno.txt").write_text("# ANEXO A - x", encoding="utf-8")
-            Path(carpeta, "dos.txt").write_text("# ANEXO B - x", encoding="utf-8")
+            Path(carpeta, "dos.csv").write_text(COLUMNAS, encoding="utf-8")
             self.assertEqual(rt.buscar_anexo(carpeta, "A").name, "uno.txt")
+            self.assertEqual(rt.buscar_anexo(carpeta, "B").name, "dos.csv")
 
     def test_avisa_si_falta_o_si_hay_dos(self):
         with tempfile.TemporaryDirectory() as carpeta:
