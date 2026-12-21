@@ -19,7 +19,6 @@ COLOMBIA = timezone(timedelta(hours=-5))  # Colombia no tiene horario de verano
 NIVELES = ["DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
 OCULTO = "***"
 AUMENTO_MAXIMO = 50  # porcentaje
-BOT_CAIDO = "bot_radicacion_eps"
 
 # Como se reconoce cada archivo por sus primeras lineas.
 ENCABEZADOS = {"A": r"^\W*ANEXO A\b", "B": r"^bot,cliente,"}
@@ -146,10 +145,8 @@ def leer_tablero(lineas):
     for fila in csv.DictReader(datos):
         cliente = fila["cliente"].strip()
         alias.setdefault(cliente, f"Cliente {len(alias) + 1}")
-        nombre_bot = fila["bot"].strip()
         filas.append({
-            "bot": f"{nombre_bot} ({alias[cliente]})",
-            "es_el_caido": nombre_bot == BOT_CAIDO,
+            "bot": f"{fila['bot'].strip()} ({alias[cliente]})",
             "horario": fila["schedule_esperado"].strip(),
             "fecha": datetime.strptime(fila["fecha"].strip(), "%Y-%m-%d"),
             "esperadas": numero(fila["ejecuciones_esperadas"]) or 0,
@@ -199,57 +196,6 @@ def dias_con_fallas(filas):
     ]
 
 
-# ---------- Anexo B: bots en paralelo (extra) ----------
-
-def calcular_ventana(fila, dias_del_bot):
-    """Estima (inicio, fin) con la hora programada y la duracion promedio.
-
-    Devuelve None si no se puede ubicar: el horario no trae una hora unica,
-    se esperaban varias ejecuciones o el bot nunca tuvo duracion.
-    """
-    horas = re.findall(r"\b\d{1,2}:\d{2}\b", fila["horario"])
-    # Si ese dia no tiene duracion, usa la mayor que haya tenido el bot.
-    duracion = fila["duracion"] or max(dia["duracion"] or 0 for dia in dias_del_bot)
-    if len(horas) != 1 or fila["esperadas"] > 1 or not duracion:
-        return None
-    hora, minuto = map(int, horas[0].split(":"))
-    inicio = fila["fecha"] + timedelta(hours=hora, minutes=minuto)
-    return inicio, inicio + timedelta(minutes=duracion)
-
-
-def bots_en_paralelo(filas):
-    """Para cada dia del bot caido, dice que otros bots coincidieron con el."""
-    grupos = agrupar_por_bot(filas)
-    ejecutadas = [fila for fila in filas if fila["ok"] + fila["error"] > 0]
-    otras = [fila for fila in ejecutadas if not fila["es_el_caido"]]
-
-    dias = []
-    for fila in ejecutadas:
-        if not fila["es_el_caido"]:
-            continue
-        ventana = calcular_ventana(fila, grupos[fila["bot"]])
-        coinciden = {}
-        for otra in otras:
-            ventana_otra = calcular_ventana(otra, grupos[otra["bot"]])
-            if ventana and ventana_otra:
-                inicio = max(ventana[0], ventana_otra[0])
-                fin = min(ventana[1], ventana_otra[1])
-                if inicio < fin:
-                    coinciden[otra["bot"]] = (fin - inicio).total_seconds() / 60
-        dias.append({
-            "fecha": fila["fecha"],
-            "fallo": fila["error"] > 0 or fila["ok"] < fila["esperadas"],
-            "ventana": ventana,
-            "coinciden": coinciden,
-        })
-
-    sin_ubicar = sorted({
-        (fila["bot"], fila["horario"]) for fila in otras
-        if calcular_ventana(fila, grupos[fila["bot"]]) is None
-    })
-    return dias, sin_ubicar
-
-
 # ---------- Salida ----------
 
 def resumen_anexo_a(lineas):
@@ -297,39 +243,7 @@ def resumen_anexo_b(lineas):
     for fila in fallas:
         tasa = "sin dato" if fila["tasa"] is None else f"{fila['tasa']:g}%"
         salida.append(f"   {fila['fecha']:%Y-%m-%d} {fila['bot']}: {tasa}")
-
-    salida += ["", f"Extra. Bots en paralelo con {BOT_CAIDO} (estimado)"]
-    salida += texto_de_paralelos(filas)
     return "\n".join(salida)
-
-
-def texto_de_paralelos(filas):
-    dias, sin_ubicar = bots_en_paralelo(filas)
-    if not dias:
-        return [f"   {BOT_CAIDO} no tiene ejecuciones en el tablero"]
-
-    salida = []
-    en_dias_malos = set()
-    en_dias_buenos = set()
-    for dia in dias:
-        estado = "FALLO" if dia["fallo"] else "OK"
-        if dia["fallo"]:
-            en_dias_malos.update(dia["coinciden"])
-        else:
-            en_dias_buenos.update(dia["coinciden"])
-
-        horas = "horario sin ubicar"
-        if dia["ventana"]:
-            horas = f"{dia['ventana'][0]:%H:%M} a {dia['ventana'][1]:%H:%M}"
-        bots = ", ".join(f"{bot} {min_:.0f} min" for bot, min_ in dia["coinciden"].items())
-        salida.append(f"   {dia['fecha']:%Y-%m-%d} {estado:<5} {horas}: {bots or 'ninguno'}")
-
-    solo_en_malos = sorted(en_dias_malos - en_dias_buenos)
-    salida.append(f"   Coinciden solo en dias con fallo: {', '.join(solo_en_malos) or 'ninguno'}")
-    for bot, horario in sin_ubicar:
-        salida.append(f"   No se pudo ubicar, revisar a mano: {bot}, horario '{horario}'")
-    salida.append("   Limite: el tablero no dice en que servidor corre cada bot ni su memoria.")
-    return salida
 
 
 def main():

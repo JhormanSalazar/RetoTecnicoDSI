@@ -18,7 +18,7 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 | Diagnóstico | Redactó, revisó cifras y cuestionó mis conclusiones | Armé la línea de tiempo y decidí cada conclusión |
 
 ## Cómo verifiqué cada entrega
-- Las pruebas automáticas usan datos inventados y pasan (16 hasta ahora).
+- Las pruebas automáticas usan datos inventados y pasan (13 hasta ahora).
 - El conteo de líneas por nivel se comparó con un conteo aparte hecho con `grep`, y coincidió.
 - Corrí el script sobre los anexos reales y la salida no mostró datos de pacientes ni nombres de clientes.
 - Revisé a mano el tablero de ejecuciones (fechas, tasa de éxito, duración promedio y las demás columnas), el log del bot de radicación y el estado de colas del Anexo C. Mis conclusiones salen de cruzar esa información.

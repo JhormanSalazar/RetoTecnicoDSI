@@ -52,7 +52,7 @@ El log no dice por qué creció el consumo. Lo más probable es un error de desa
 
 **Causa raíz: ¿la memoria la agotó el bot u otros bots en paralelo?**
 - **Hipótesis:** había más bots de los debidos corriendo al mismo tiempo y entre todos sobrecargaron el servidor.
-- **Prueba:** con `resumen_turno.py` crucé el horario y la duración de cada bot del tablero con los del bot de radicación, día por día. También revisé en el log cuánta memoria usaba el proceso que mató el sistema.
+- **Prueba:** revisé en el log cómo evolucionó la memoria y cuánta usaba el proceso que mató el sistema. Además, con una versión de `resumen_turno.py` (commit `6ec1d95`) crucé el horario y la duración de cada bot del tablero con los del bot de radicación, día por día. Al descartar la hipótesis, quité ese cruce del script.
 - **Resultado:** la descarté. La memoria fue creciendo de forma progresiva durante la ejecución (91%, 96%, 99%), y al caer el propio bot usaba el 92%. Además, ningún bot con hora fija coincidió con el de radicación, ni en los días buenos ni en los que falló.
 - **Límite:** `bot_autorizaciones` (cada 4 horas) y `bot_facturacion_electronica` (cada 2 horas) no se pudieron ubicar, porque el tablero no da su hora exacta. Tampoco dice en qué servidor corre cada bot.
 
