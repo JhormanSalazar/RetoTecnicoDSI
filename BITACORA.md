@@ -85,4 +85,8 @@ Por falta de tiempo, estos pedidos no entraron en el plan de las primeras 2 hora
 - Preguntarle al RPA developer si los 18 mensajes de la dead-letter de `bot_informes_internos` se deben a reintentos, cuando el tablero solo muestra 5 días fallidos.
 
 ## Tres reglas
-PENDIENTE
+Para alguien que entra mañana a un equipo que usa agentes de IA para operar sistemas en producción de clínicas:
+
+1. **Delega el trabajo, no la decisión.** A un agente se le puede delegar el trabajo repetitivo, escribir código, proponer análisis, cuestionar tus decisiones, mejorar la redacción y sugerir mejoras. La conclusión y la decisión final siempre son tuyas.
+2. **Hay cosas que nunca se delegan.** Al agente no se le delegan decisiones ni a quién escalar. Tampoco actúa sobre los sistemas: no reinicia servidores, no relanza bots y no envía mensajes a un cliente sin que tú los revises. No crea ni cambia sus propias reglas. Y nunca le pases datos de pacientes sin enmascarar.
+3. **Verifica antes de usar lo que entrega.** Antes de pedirle algo, ten claro qué resultado debería salir, para poder compararlo. Cuando te entrega algo, comprueba que cumpla las reglas que le pusiste, que no haya inventado nada y que sea cierto frente a las fuentes de verdad: aquí, el tablero, los logs y las colas.
