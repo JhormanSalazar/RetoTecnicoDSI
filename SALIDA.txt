@@ -1,0 +1,45 @@
+ANEXO A - LOG DEL BOT DE RADICACION
+
+1. Lineas por nivel
+   DEBUG 2
+   INFO  20
+   WARN  4
+   ERROR 12 escritas + 187 omitidas en el extracto = 199
+   FATAL 1
+
+   Primer ERROR
+   UTC:      2026-10-17 02:31:14
+   Colombia: 2026-10-16 21:31:14
+   Linea:    2026-10-17 02:31:14 UTC ERROR [kernel] Out of memory: Killed process 20614 (python3) total-vm:15914208kB anon-rss:15502112kB
+
+2. Lineas con datos de pacientes (enmascaradas): 2
+   2026-10-17 02:09:31 UTC DEBUG [worker-1] payload=FE-88612 paciente_id=*** nombre=*** dx=*** valor=***
+   2026-10-17 02:09:44 UTC DEBUG [worker-1] payload=FE-88613 paciente_id=*** nombre=*** dx=*** valor=***
+
+ANEXO B - TABLERO DE EJECUCIONES
+
+3. Bots cuya duracion subio mas de 50%: 1
+   bot_autorizaciones (Cliente 1): de 22.0 a 44.0 min el 2026-10-19 (+100%)
+
+4. Dias con tasa de exito menor a 100%: 13
+   2026-10-14 bot_informes_internos (Cliente 3): 0%
+   2026-10-15 bot_facturacion_electronica (Cliente 2): 92%
+   2026-10-16 bot_facturacion_electronica (Cliente 2): 92%
+   2026-10-16 bot_informes_internos (Cliente 3): 0%
+   2026-10-17 bot_radicacion_eps (Cliente 1): 0%
+   2026-10-17 bot_facturacion_electronica (Cliente 2): 92%
+   2026-10-17 bot_informes_internos (Cliente 3): 0%
+   2026-10-18 bot_radicacion_eps (Cliente 1): 0%
+   2026-10-18 bot_facturacion_electronica (Cliente 2): 92%
+   2026-10-18 bot_informes_internos (Cliente 3): 0%
+   2026-10-19 bot_radicacion_eps (Cliente 1): 0%
+   2026-10-19 bot_facturacion_electronica (Cliente 2): 92%
+   2026-10-19 bot_informes_internos (Cliente 3): 0%
+
+ANEXO C - ESTADO DE COLAS
+
+5. Colas de trabajo con mensajes esperando y ningun consumidor: 1
+   q.radicacion.eps: 1030 mensajes listos, mas antiguo: 2 dias 9 horas
+
+   Colas dead-letter con mas de 100 mensajes: 1
+   q.facturacion.electronica.dlq: 3200 mensajes, mas antiguo: 4 dias 2 horas
