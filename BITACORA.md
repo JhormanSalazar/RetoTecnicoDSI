@@ -1,7 +1,7 @@
 # Bitácora
 
 ## Herramienta de IA y forma de uso
-Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repositorio. Sus instrucciones están en `CLAUDE.md` y sus bloqueos en `.claude/settings.json`.
+Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repositorio. Sus instrucciones están en `CLAUDE.md` y sus bloqueos en `.claude/settings.json`. Las sesiones con el agente están en `ia/sesiones/`.
 
 ## Qué hice con los datos de pacientes
 - Le prohibí al agente leer, listar o modificar `anexos/`. Además de la instrucción escrita, hay una regla de permisos que lo bloquea. Se probó con comandos inofensivos y con un archivo inexistente.
@@ -36,7 +36,7 @@ Reglas generales: Python 3 con solo la biblioteca estándar, un solo script en l
 - Yo pedí los casos límite del Anexo C: una dead-letter con exactamente 100 mensajes y una cola de trabajo con mensajes y un consumidor, que no deben salir. Los demás los propuso el agente: un aumento de justo 50% que no se lista, un día sin ejecuciones esperadas, un ERROR que en Colombia cae el día anterior y variantes de escritura de los datos de pacientes.
 
 ## Cómo verifiqué cada entrega
-- Las pruebas automáticas usan datos inventados y pasan (24 hasta ahora).
+- Las pruebas automáticas usan datos inventados y pasan (24).
 - El conteo de líneas por nivel se comparó con un conteo aparte hecho con `grep`, y coincidió.
 - Verifiqué que la salida de los cinco puntos, de los anexos A, B y C, cuadrara con mi análisis previo hecho a mano (tabla de arriba). En el Anexo C, además, revisé que el código cumpliera cada regla que le di.
 - Corrí el script sobre los anexos reales y la salida no mostró datos de pacientes ni nombres de clientes.
@@ -61,6 +61,7 @@ Reglas generales: Python 3 con solo la biblioteca estándar, un solo script en l
 - El líder técnico no tenía hora en el plan, aunque le pido el contacto del cliente y quién ve la protección de datos. Ahora está a las 7:50.
 - El mensaje a la Dirección de Operaciones de Producto (`CLIENTE.md`, 3a) afirmaba que el bot se quedó sin memoria tres noches seguidas y a la vez pedía los logs del 18 y el 19 para confirmarlo. Decidí no pedirlos, en ningún documento: me apoyo en la nota del Anexo A, que dice que esos días repiten el patrón del 17. Además, el mensaje no pedía lo mismo que el plan, y los alineé.
 - "Limpiar los logs" mezclaba dos cosas. Ahora el ticket al RPA developer es para que el bot deje de escribir datos de pacientes, y los logs viejos los escalo a quien vea la protección de datos en DSI.
+- El agente no podía verificar la cita "Anexo C, parte 5" de la nota del triage, porque no puede entrar a los anexos. La revisé yo directamente contra el anexo.
 - En la llamada de las 3 a.m. agregué registrar cada intento de contacto, y aclaré que averiguo quién está por encima del líder técnico desde el primer día del turno.
 
 **Mío:**
@@ -80,9 +81,11 @@ Reglas generales: Python 3 con solo la biblioteca estándar, un solo script en l
 - Clasificar la falla de conexión con la base de datos como consecuencia de la caída del bot de radicación.
 
 ## Qué dejé por fuera
-Por falta de tiempo, estos pedidos no entraron en el plan de las primeras 2 horas (`TRIAGE.md`):
+Por falta de tiempo, esto quedó por fuera:
 - Preguntarle a la Dirección de Operaciones de Producto si el arranque 10 minutos antes de lo programado es intencional.
 - Preguntarle al RPA developer si los 18 mensajes de la dead-letter de `bot_informes_internos` se deben a reintentos, cuando el tablero solo muestra 5 días fallidos.
+- Definir quién revisa las dos condiciones del triage: subir `bot_autorizaciones` a P1 si su duración sigue subiendo el 20, y subir `bot_informes_internos` a P2 si su informe alimenta la labor de diagnóstico.
+- Más ejemplos de cosas que parecen un problema y no lo son, como `q.autorizaciones`: tiene 268 mensajes esperando, pero 2 consumidores los están procesando.
 
 ## Tres reglas
 Para alguien que entra mañana a un equipo que usa agentes de IA para operar sistemas en producción de clínicas:

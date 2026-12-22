@@ -12,12 +12,13 @@
 - Se entrega: README.md (máximo 10 líneas), DIAGNOSTICO.md, TRIAGE.md, CLIENTE.md, el script, las pruebas, SALIDA.txt, MEJORA.md (máximo 20 líneas) con lo que construya para ella, BITACORA.md, `ia/sesiones/` y este archivo.
 
 ## 2. Qué debe hacer el script
-El script debe hacer cinco cosas:
+El script debe hacer seis cosas:
 1. Del Anexo A: contar las líneas por nivel (DEBUG, INFO, WARN, ERROR, FATAL) y mostrar el primer ERROR con su hora en UTC y en hora de Colombia.
 2. Del Anexo A: encontrar las líneas que traen datos de pacientes y mostrarlas enmascaradas. En la salida no puede aparecer ningún nombre, documento ni diagnóstico completo.
 3. Del Anexo B: listar los bots cuya duración promedio del último día sube más de 50% frente al promedio de sus primeros tres días.
 4. Del Anexo B: listar los días con tasa de éxito por debajo de 100%, sin contar los días en que no se esperaba ninguna ejecución.
 5. Del Anexo C: listar las colas de trabajo con mensajes esperando y ningún consumidor, y las colas dead-letter con más de 100 mensajes.
+6. Mejora (cruza los anexos B y C): alerta de colas por prioridad, según el nivel de servicio del bot de cada cola. Detalle en `MEJORA.md`.
 
 ## 3. Formatos de los anexos
 No escribas el código que lee un anexo hasta que su formato esté aquí.
