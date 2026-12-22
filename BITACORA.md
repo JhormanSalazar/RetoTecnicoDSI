@@ -59,7 +59,10 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 - Clasificar la falla de conexión con la base de datos como consecuencia de la caída del bot de radicación.
 
 ## Qué dejé por fuera
-PENDIENTE
+Por falta de tiempo, estos pedidos no entraron en el plan de las primeras 2 horas (`TRIAGE.md`):
+- Los logs de `bot_radicacion_eps` del 18 y el 19 de octubre, para confirmar que repiten el patrón del 17.
+- Preguntarle a la Dirección de Operaciones de Producto si el arranque 10 minutos antes de lo programado es intencional.
+- Preguntarle al RPA developer si los 18 mensajes de la dead-letter de `bot_informes_internos` se deben a reintentos, cuando el tablero solo muestra 5 días fallidos.
 
 ## Tres reglas
 PENDIENTE
