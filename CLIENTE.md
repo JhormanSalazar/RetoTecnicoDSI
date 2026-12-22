@@ -29,8 +29,15 @@ DSI - RPA Operations Analyst
 
 > Máximo 15 líneas. Responde sus dos preguntas del chat (10:40 y 10:52) y trae lo que decidí. La Dirección de Operaciones de Producto confirmó que hoy aumentan la memoria del servidor, sin dar hora. Nadie más del cliente ha escrito.
 
-PENDIENTE
+Hola, te cuento cómo vamos:\
+Sobre radicar a mano: por ahora no pongas a las dos personas a hacerlo. El bot va a volver a procesar esas mismas cuentas, y si tu equipo las radica al mismo tiempo, una misma cuenta podría quedar radicada dos veces.\
+El equipo encargado me confirmó que hoy le hacen al bot el ajuste que necesita para volver a funcionar. Cuando vuelva a correr, le tomará alrededor de una hora radicar las 1030 cuentas pendientes.\
+Si mañana martes a las 7:30 a. m. siguen pendientes, te paso la lista exacta de cuentas por radicar y tu equipo las radica a mano. Así nadie duplica nada y les quedan el martes y el miércoles completos.\
+Para planearlo bien: ¿a qué hora es el cierre del miércoles?\
+Sobre el descuento: eso no lo decido yo. Ya se lo pasé a la persona que maneja el contrato con ustedes, y te respondo hoy antes de las 5:00 p. m.\
+Te vuelvo a escribir apenas el bot esté corriendo, y a más tardar hoy a las 3:00 p. m.\
+DSI Factory, RPA Operations Analyst
 
-**Qué decidí yo solo:** PENDIENTE
-
-**Qué consulté antes de escribir, a quién y por qué:** PENDIENTE
+**Qué decidí yo solo:** que su equipo no radique a mano por ahora y que el plan B arranque el martes a las 7:30 a. m., con la lista exacta de cuentas.\
+**Qué consulté y a quién:** le pregunté al líder técnico quién maneja el contrato del cliente, para pasarle lo del descuento.\
+**Por qué:** el descuento es una decisión del contrato, no de operaciones, y no quería prometer ni negar algo que no me corresponde.
