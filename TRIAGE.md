@@ -50,3 +50,26 @@ Escalo a las 7:50, con los hallazgos de la revisión.
 
 **Cliente de facturación electrónica**
 - A las 8:10 le escribo un correo para avisarle que hay 3200 facturas retenidas porque el NIT del prestador no coincide con el registrado ante la EPS, y que ya lo estamos revisando para saber de dónde viene. Le digo que el resto de sus facturas sigue saliendo normal y que le escribo a las 12:00 con avances.
+
+## 3. Qué no voy a hacer, y por qué
+
+- **No voy a arreglar los bots por mi cuenta ni a aumentar la memoria del servidor.** Eso les corresponde al RPA developer y a la Dirección de Operaciones de Producto.
+- **No le voy a dar al cliente falsas promesas ni soluciones sin confirmar.** Por ejemplo, no le diría al cliente de facturación electrónica que el bot falla porque él está enviando mal el NIT: todavía no sabemos si el NIT viene de él o de algo interno de DSI. Lo que le diga, se lo diré con claridad y en un lenguaje que pueda entender.
+- **No me voy a quedar con dudas.** Lo más importante para mí es preguntar cuando algo no me queda claro y pedir ayuda. Si no sé cómo responderle algo al cliente, primero se lo pregunto al equipo.
+
+## 4. La llamada que nadie contesta
+
+**Qué haría:**
+- Seguiría intentando comunicarme con el equipo cada 15 minutos, por distintos canales.
+- Si nadie responde, escalaría a quien esté por encima del líder técnico. Como no sé quién es, lo averiguaría desde el primer día del turno.
+- Mientras tanto, adelantaría otros incidentes, dentro de los límites de mi rol.
+- Le dejaría un mensaje al cliente contándole la situación con claridad, antes de que él llame, para que se entere por mí y sepa que estamos atendiendo el incidente.
+
+**Qué no haría bajo ninguna circunstancia:**
+- Arreglar el bot por mi cuenta ni tocar la infraestructura, porque no me compete.
+- Relanzar el bot sin que se hayan hecho las correcciones, porque volvería a fallar.
+
+**Qué dejaría registrado:**
+- Todos los hallazgos e incidentes, con fechas, horas, pruebas y preguntas abiertas, para que el equipo pueda resolverlos lo más pronto posible.
+- Lo que hablé con el cliente y lo que sabe del problema, para que el equipo también lo tenga en cuenta.
+- Cada intento de contacto: a quién llamé, a qué hora y por qué canal.
