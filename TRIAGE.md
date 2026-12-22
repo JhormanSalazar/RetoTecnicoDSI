@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | Caída de `bot_radicacion_eps` por la memoria. La falla de la base de datos y la lentitud del portal de la EPS van dentro de este hallazgo, como consecuencias. | Elite | P1 | El proceso del bot está totalmente caído. El cliente tiene encima la fecha del cierre del miércoles 21, y esto significa pérdida de tiempo y dinero para ellos. | 1.º |
 | `bot_facturacion_electronica`, con 3200 mensajes en la dead-letter por el NIT. | Critical | P1 | Es Critical, pero está fallando, y lo peor es que probablemente el cliente aún no lo sabe. La dead-letter acumula 3200 mensajes desde hace 4 días, y seguirá haciéndolo. Es un error que tiene que atenderse pronto, aunque el bot no falle por completo. | 2.º |
-| `bot_autorizaciones`, con la duración subiendo. | Elite | P2 | Aunque es Elite, lo pongo en P2 porque sigue funcionando: no es un bloqueante ni le hace perder dinero al cliente. Presenta un aumento significativo en la duración de sus ejecuciones. Lo dejo en revisión: si sube de la misma forma el 20, lo paso a P1. | 3.º |
-| El log de `bot_radicacion_eps` expone datos de pacientes. | Elite | P1 | Aunque no es un bloqueante dentro del bot de radicación, es muy importante arreglarlo, porque compromete la seguridad de los datos de los pacientes y tiene riesgo de incumplimiento legal. | 4.º (o se arregla junto con la causa raíz del bot de radicación) |
+| El log de `bot_radicacion_eps` expone datos de pacientes. | Elite | P1 | Aunque no es un bloqueante dentro del bot de radicación, es muy importante arreglarlo, porque compromete la seguridad de los datos de los pacientes y tiene riesgo de incumplimiento legal. Va antes que autorizaciones porque el log sigue guardando esos datos en cada corrida, y mi parte es rápida: sacar el ticket y pasarlo a protección de datos. | 3.º |
+| `bot_autorizaciones`, con la duración subiendo. | Elite | P2 | Aunque es Elite, lo pongo en P2 porque sigue funcionando: no es un bloqueante ni le hace perder dinero al cliente. Presenta un aumento significativo en la duración de sus ejecuciones. Lo dejo en revisión: si sube de la misma forma el 20, lo paso a P1. | 4.º |
 | `bot_informes_internos`. | Standard | P3 | Este bot no le está haciendo perder dinero a ningún cliente. Pero si este informe alimenta la labor de diagnóstico, lo subiría a P2. | 5.º |
 | `bot_radicacion_eps` arranca 10 minutos antes de lo programado. | Elite | P3 | No es un bloqueante, ni le hace perder tiempo al cliente. | 6.º |
 | El tablero no dice en qué zona horaria está. | — | P3 | No es urgente y puede solucionarse con una aclaración de la Dirección de Operaciones de Producto. | 7.º |
@@ -37,14 +37,15 @@ Las horas son de Colombia. El turno empieza el lunes 19 de octubre a las 7:30 a.
 Escalo a las 7:50, con los hallazgos de la revisión.
 
 **Dirección de Operaciones de Producto**
-- **Memoria del servidor del bot de radicación:** les pido que la aumenten antes de las 9:00, porque el cierre del cliente es el miércoles 21 y el bot necesita tiempo para sacar las facturas pendientes: las 1030 que muestra el estado de colas y las que hayan llegado hasta ese momento. No arregla el problema, pero lo contiene y da esa ventana.
-- **Logs de `bot_radicacion_eps` anteriores al 17 de octubre:** para identificar el tamaño de los lotes y ver si la falla se debe a eso. Es un dato que le serviría al RPA developer.
+- **Memoria del servidor del bot de radicación:** les pido que la aumenten antes de las 9:00, porque el cierre del cliente es el miércoles 21 y el bot necesita tiempo para sacar las facturas pendientes: las 1030 que muestra el estado de colas y las que hayan llegado hasta ese momento. No arregla el problema, pero lo contiene y da esa ventana. Subir la memoria es lo que permite volver a correr el bot: apenas me confirmen que ya la subieron, lo coordino con ellos para correrlo ese mismo día, y yo estoy pendiente de la memoria mientras corre.
+- **Logs de `bot_radicacion_eps` del 13 al 16 de octubre:** para que el RPA developer revise el tamaño de los lotes y vea si la falla se debe a eso.
 - **Base de datos `rpa-prod-db`:** les pregunto si la comparten otros bots.
 - **Logs de `bot_autorizaciones` del 16, 17, 18 y 19 de octubre:** incluyo el 16 para ver cómo se ve un procesamiento normal del bot. También busco si la lentitud del portal de la EPS se presentó en este bot.
 - **Logs de `bot_informes_internos` del 14 al 19 de octubre:** para encontrar más pistas del error de plantilla no encontrada y completar el ticket o armar una mejor hipótesis. Incluyo el 14 para saber si tiene el mismo patrón que los demás días.
 
 **RPA developer**
-- **Ticket por la memoria de `bot_radicacion_eps`:** que revise y corrija la causa de la acumulación de memoria. Le entrego mis hallazgos para que él y la Dirección de Operaciones de Producto vuelvan a ejecutar el bot cuando esté solucionado. Yo no me encargo de volver a ejecutarlo.
+- **Ticket por la memoria de `bot_radicacion_eps`:** que revise y corrija la causa de la acumulación de memoria. Le entrego mis hallazgos. Mientras llega esa corrección, el bot vuelve a correr con la memoria aumentada, como se describe arriba.
+- **Tamaño de los lotes:** que revise los logs de `bot_radicacion_eps` del 13 al 16 de octubre que me da la Dirección de Operaciones de Producto.
 - **Datos de pacientes en el log:** le pido que el bot deje de escribir en el log el documento, el nombre y el diagnóstico de los pacientes de aquí en adelante. Los logs viejos que ya los tienen los escalo a quien vea la protección de datos en DSI. Como no sé quién es, se lo pregunto al líder técnico.
 - **NIT de `bot_facturacion_electronica`:** le pregunto si hizo algún cambio en el bot el 15 de octubre, para saber si el error del NIT inválido viene de algo interno o del cliente.
 - **Duración de `bot_autorizaciones`:** le pregunto si hizo algún cambio en el bot el 17 de octubre que haga que la duración promedio de sus ejecuciones esté aumentando.
@@ -73,7 +74,7 @@ Escalo a las 7:50, con los hallazgos de la revisión.
 
 **Qué no haría bajo ninguna circunstancia:**
 - Arreglar el bot por mi cuenta ni tocar la infraestructura, porque no me compete.
-- Relanzar el bot sin que se hayan hecho las correcciones, porque volvería a fallar.
+- Volver a correr el bot si no cambió nada, ni la memoria ni el bot, porque volvería a fallar igual.
 
 **Qué dejaría registrado:**
 - Todos los hallazgos e incidentes, con fechas, horas, pruebas y preguntas abiertas, para que el equipo pueda resolverlos lo más pronto posible.

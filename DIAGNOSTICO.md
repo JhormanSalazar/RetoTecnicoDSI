@@ -53,7 +53,7 @@ El log está en UTC. Colombia es UTC-5, por eso la ejecución del 17 de octubre 
 
 El log no dice por qué creció el consumo. Lo más probable es un error de desarrollo que hace que el bot acumule memoria y se vuelva lento. Abriría un ticket al RPA developer para que revise y corrija lo que lo esté causando.
 
-**Posible factor: el tamaño del lote.** El bot recibió un lote de 1842 facturas. Si en los días anteriores, cuando no falló, recibió lotes más pequeños, el tamaño del lote podría ser parte de la causa raíz. Le pediría al RPA developer que verifique el tamaño de los lotes de esos días.
+**Posible factor: el tamaño del lote.** El bot recibió un lote de 1842 facturas. Si en los días anteriores, cuando no falló, recibió lotes más pequeños, el tamaño del lote podría ser parte de la causa raíz. Le pediría a la Dirección de Operaciones de Producto los logs del bot del 13 al 16 de octubre, para que el RPA developer revise el tamaño de los lotes de esos días.
 
 ## 3. Qué es el mismo incidente y qué es independiente
 
