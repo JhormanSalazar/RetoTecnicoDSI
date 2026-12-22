@@ -16,7 +16,14 @@ Lo necesito antes de las 9:00 a. m. de hoy: el cliente tiene 1030 facturas repre
 
 > Respuesta a su correo de las 7:15 a.m. Máximo 8 líneas. Ella no es técnica y su equipo está esperando.
 
-PENDIENTE
+Buenos días:\
+Te pido disculpas por no haberte avisado antes de la falla.\
+Encontramos que la radicación se detuvo por un problema interno de nuestro bot de radicación. Ya lo identificamos y le pedimos al equipo encargado lo que el bot necesita para volver a funcionar.\
+De la última ejecución, 812 cuentas sí se radicaron. Las 1030 restantes no se perdieron: están en espera para radicarse cuando el bot vuelva a funcionar.\
+Sabemos que el cierre es el miércoles 21, y es nuestra prioridad.\
+Aún no tengo una hora de solución. Te escribo a más tardar a las 9:30 a. m. con novedades, y con esa hora si ya la tengo.\
+Muchas gracias,\
+DSI - RPA Operations Analyst
 
 ## 3c. Reporte de las 11:00 a la coordinadora de facturación
 
