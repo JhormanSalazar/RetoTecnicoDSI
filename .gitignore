@@ -3,3 +3,6 @@ anexos/
 
 # Ignoramos el enunciado
 ENUNCIADO.md
+
+# Ignoramos pycache
+__pycache__/
