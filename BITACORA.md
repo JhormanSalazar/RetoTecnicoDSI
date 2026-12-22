@@ -3,6 +3,9 @@
 ## Herramienta de IA y forma de uso
 Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repositorio. Sus instrucciones están en `CLAUDE.md` y sus bloqueos en `.claude/settings.json`. Las sesiones con el agente están en `ia/sesiones/`.
 
+Las dos exportaciones en ia/sesiones/ son de la misma conversación con el agente. La primera (2026-12-20-225302-claude-tienes-prohibido-leer-listar-o-modificar.txt) cubre del 19 al 20 de diciembre, y la segunda (2026-12-22-151224-disculpa-vamos-a-hacer-unas-correcciones-sobre-e.txt) cubre del 21 al 22. La herramienta compactó parte de la conversación del 21 de diciembre, y esa parte no quedó en ninguna de las dos exportaciones.
+
+
 ## Qué hice con los datos de pacientes
 - Le prohibí al agente leer, listar o modificar `anexos/`. Además de la instrucción escrita, hay una regla de permisos que lo bloquea. Se probó con comandos inofensivos y con un archivo inexistente.
 - Del Anexo A le pasé una versión que limpié a mano, sin identificador, nombre, diagnóstico ni valor.
