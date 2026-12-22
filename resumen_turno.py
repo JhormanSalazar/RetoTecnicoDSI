@@ -4,7 +4,6 @@ Uso:
     python resumen_turno.py              lee la carpeta anexos/
     python resumen_turno.py OTRA_CARPETA lee otra carpeta
 
-Por ahora cubre los anexos A y B. El Anexo C esta pendiente.
 La salida no lleva tildes para que SALIDA.txt se lea igual en cualquier consola.
 """
 
@@ -19,9 +18,13 @@ COLOMBIA = timezone(timedelta(hours=-5))  # Colombia no tiene horario de verano
 NIVELES = ["DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
 OCULTO = "***"
 AUMENTO_MAXIMO = 50  # porcentaje
+MAXIMO_DEAD_LETTER = 100  # mensajes; una cola con exactamente 100 no se lista
+
+# Nombre de archivo de cada anexo. Si no existe, se busca por el encabezado.
+NOMBRES = {"A": "anexo_a.txt", "B": "anexo_b.csv", "C": "anexo_c.txt"}
 
 # Como se reconoce cada archivo por sus primeras lineas.
-ENCABEZADOS = {"A": r"^\W*ANEXO A\b", "B": r"^bot,cliente,"}
+ENCABEZADOS = {"A": r"^\W*ANEXO A\b", "B": r"^bot,cliente,", "C": r"^\W*ANEXO C\b"}
 
 # 2026-01-01 10:00:00 UTC INFO  [componente] mensaje
 LINEA_LOG = re.compile(
@@ -45,7 +48,15 @@ NUMERO_DE_FACTURA = re.compile(r"FE-\d+")
 # ---------- Lectura ----------
 
 def buscar_anexo(carpeta, letra):
-    """Devuelve el archivo cuyo encabezado corresponde al anexo pedido."""
+    """Devuelve el archivo del anexo pedido.
+
+    Primero lo busca por su nombre (anexo_a.txt, ...). Si no existe, busca el
+    unico archivo cuyo encabezado corresponde a ese anexo.
+    """
+    por_nombre = Path(carpeta) / NOMBRES[letra]
+    if por_nombre.is_file():
+        return por_nombre
+
     encabezado = re.compile(ENCABEZADOS[letra], re.IGNORECASE)
     encontrados = []
     for archivo in sorted(Path(carpeta).iterdir()):
@@ -196,6 +207,55 @@ def dias_con_fallas(filas):
     ]
 
 
+# ---------- Anexo C: estado de colas ----------
+
+def leer_colas(lineas):
+    """Lee la tabla de colas.
+
+    Empieza en la linea de titulos (cola mensajes_listos ...) y termina en la
+    primera linea en blanco. Las columnas van separadas por espacios. Solo la
+    ultima, la edad del mensaje mas antiguo, puede tener espacios por dentro.
+    """
+    titulos = [i for i, linea in enumerate(lineas) if linea.split()[:2] == ["cola", "mensajes_listos"]]
+    if not titulos:
+        raise ValueError("No encontre la tabla de colas en el Anexo C")
+
+    colas = []
+    for linea in lineas[titulos[0] + 1:]:
+        if not linea.strip():
+            break
+        partes = linea.split(maxsplit=4)
+        nombre, listos, sin_confirmar, consumidores = partes[:4]
+        colas.append({
+            "nombre": nombre,
+            "listos": int(listos),
+            "sin_confirmar": int(sin_confirmar),
+            "consumidores": int(consumidores),
+            "edad": partes[4].strip() if len(partes) > 4 else "-",
+        })
+    return colas
+
+
+def es_dead_letter(cola):
+    return cola["nombre"].endswith(".dlq")
+
+
+def colas_sin_consumidor(colas):
+    """Colas de trabajo con mensajes listos esperando y ningun consumidor."""
+    return [
+        cola for cola in colas
+        if not es_dead_letter(cola) and cola["listos"] > 0 and cola["consumidores"] == 0
+    ]
+
+
+def dead_letter_llenas(colas):
+    """Colas dead-letter con mas de MAXIMO_DEAD_LETTER mensajes listos."""
+    return [
+        cola for cola in colas
+        if es_dead_letter(cola) and cola["listos"] > MAXIMO_DEAD_LETTER
+    ]
+
+
 # ---------- Salida ----------
 
 def resumen_anexo_a(lineas):
@@ -246,10 +306,26 @@ def resumen_anexo_b(lineas):
     return "\n".join(salida)
 
 
+def resumen_anexo_c(lineas):
+    colas = leer_colas(lineas)
+    salida = ["ANEXO C - ESTADO DE COLAS", ""]
+
+    sin_consumidor = colas_sin_consumidor(colas)
+    salida.append(f"5. Colas de trabajo con mensajes esperando y ningun consumidor: {len(sin_consumidor)}")
+    for cola in sin_consumidor:
+        salida.append(f"   {cola['nombre']}: {cola['listos']} mensajes listos, mas antiguo: {cola['edad']}")
+
+    llenas = dead_letter_llenas(colas)
+    salida += ["", f"   Colas dead-letter con mas de {MAXIMO_DEAD_LETTER} mensajes: {len(llenas)}"]
+    for cola in llenas:
+        salida.append(f"   {cola['nombre']}: {cola['listos']} mensajes, mas antiguo: {cola['edad']}")
+    return "\n".join(salida)
+
+
 def main():
     carpeta = Path(sys.argv[1]) if len(sys.argv) > 1 else CARPETA_POR_DEFECTO
     codigo = 0
-    for letra, resumir in [("A", resumen_anexo_a), ("B", resumen_anexo_b)]:
+    for letra, resumir in [("A", resumen_anexo_a), ("B", resumen_anexo_b), ("C", resumen_anexo_c)]:
         try:
             print(resumir(leer_lineas(buscar_anexo(carpeta, letra))))
             print()

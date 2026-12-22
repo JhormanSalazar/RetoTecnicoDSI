@@ -21,6 +21,7 @@ El script debe hacer cinco cosas:
 
 ## 3. Formatos de los anexos
 No escribas el código que lee un anexo hasta que su formato esté aquí.
+- Cada anexo se reconoce por su nombre: `anexo_a.txt`, `anexo_b.csv` y `anexo_c.txt`. Si no está con ese nombre, se reconoce por su encabezado.
 - Anexo A (tomado de una copia que limpié a mano):
   - El archivo se reconoce por su encabezado, que dice `ANEXO A`. Las líneas de encabezado y notas empiezan con `#`.
   - Línea: `AAAA-MM-DD HH:MM:SS UTC NIVEL [componente] mensaje`. Las horas están en UTC. Colombia es UTC-5.
@@ -33,7 +34,12 @@ No escribas el código que lee un anexo hasta que su formato esté aquí.
   - Otros horarios: `cada 2h L-D`, `cada 4h L-D`. El archivo no dice a qué hora empiezan.
   - Supuesto: el horario está en UTC. El archivo no lo dice.
   - Un día sin ejecuciones esperadas trae `ejecuciones_esperadas` en 0 y `tasa_exito` en 0%, aunque nada haya fallado.
-- Anexo C: PENDIENTE (archivo, tabla de colas, cómo se reconoce una cola dead-letter).
+- Anexo C: estado de colas, muestra de dead-letter y correo del cliente.
+  - El archivo se reconoce por su encabezado, que dice `ANEXO C`. Las líneas de encabezado empiezan con `#`.
+  - La tabla de colas empieza en la línea de títulos `cola mensajes_listos sin_confirmar consumidores edad_mensaje_mas_antiguo` y termina en la primera línea en blanco.
+  - Columnas separadas por espacios. La última (`edad_mensaje_mas_antiguo`) puede tener espacios y números, o `-` si la cola no tiene mensajes.
+  - Una cola dead-letter termina en `.dlq`. Las demás son colas de trabajo.
+  - Los mensajes esperando son los de `mensajes_listos`. "Más de 100" no incluye el 100.
 
 ## 4. Reglas técnicas
 - Python 3, solo biblioteca estándar. No instales paquetes.

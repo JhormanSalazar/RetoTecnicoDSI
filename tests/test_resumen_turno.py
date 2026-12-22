@@ -140,13 +140,71 @@ class PruebasTablero(unittest.TestCase):
         )
 
 
+# Colas inventadas. Cada una prueba un caso:
+# q.prueba.caida        mensajes y 0 consumidores       -> se lista
+# q.prueba.atendida     mensajes y 1 consumidor         -> no se lista
+# q.prueba.vacia        0 mensajes y 0 consumidores     -> no se lista
+# q.prueba.limite.dlq   exactamente 100 mensajes        -> no se lista
+# q.prueba.llena.dlq    101 mensajes                    -> se lista
+# Lo que va despues de la linea en blanco no es parte de la tabla.
+COLAS = """\
+# ANEXO C - prueba
+cola                     mensajes_listos  sin_confirmar  consumidores  edad_mensaje_mas_antiguo
+q.prueba.caida                        25              0             0   1 dia 3 horas
+q.prueba.atendida                     40              2             1   5 minutos
+q.prueba.vacia                         0              0             0   -
+q.prueba.limite.dlq                  100              0             0   2 horas
+q.prueba.llena.dlq                   101              0             0   3 dias 4 horas
+
+q.no.es.tabla                        999              0             0   1 hora
+""".splitlines()
+
+
+class PruebasColas(unittest.TestCase):
+    def setUp(self):
+        self.colas = rt.leer_colas(COLAS)
+
+    def test_lee_la_tabla_hasta_la_linea_en_blanco(self):
+        self.assertEqual(len(self.colas), 5)
+        self.assertEqual(self.colas[0]["edad"], "1 dia 3 horas")
+        self.assertEqual(self.colas[2]["edad"], "-")
+
+    def test_colas_de_trabajo_sin_consumidor(self):
+        # La atendida tiene un consumidor y la vacia no tiene mensajes: no salen.
+        # Las .dlq tampoco, aunque no tengan consumidores.
+        nombres = [cola["nombre"] for cola in rt.colas_sin_consumidor(self.colas)]
+        self.assertEqual(nombres, ["q.prueba.caida"])
+
+    def test_dead_letter_con_mas_de_100_mensajes(self):
+        # La que tiene exactamente 100 no sale.
+        nombres = [cola["nombre"] for cola in rt.dead_letter_llenas(self.colas)]
+        self.assertEqual(nombres, ["q.prueba.llena.dlq"])
+
+
 class PruebasBuscarAnexo(unittest.TestCase):
     def test_encuentra_cada_archivo_por_su_encabezado(self):
         with tempfile.TemporaryDirectory() as carpeta:
             Path(carpeta, "uno.txt").write_text("# ANEXO A - x", encoding="utf-8")
             Path(carpeta, "dos.csv").write_text(COLUMNAS, encoding="utf-8")
+            Path(carpeta, "tres.txt").write_text("#####\n# ANEXO C - x", encoding="utf-8")
             self.assertEqual(rt.buscar_anexo(carpeta, "A").name, "uno.txt")
             self.assertEqual(rt.buscar_anexo(carpeta, "B").name, "dos.csv")
+            self.assertEqual(rt.buscar_anexo(carpeta, "C").name, "tres.txt")
+
+    def test_encuentra_cada_archivo_por_su_nombre(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            # Sin encabezado: solo el nombre los identifica.
+            for nombre in ["anexo_a.txt", "anexo_b.csv", "anexo_c.txt"]:
+                Path(carpeta, nombre).write_text("contenido inventado", encoding="utf-8")
+            self.assertEqual(rt.buscar_anexo(carpeta, "A").name, "anexo_a.txt")
+            self.assertEqual(rt.buscar_anexo(carpeta, "B").name, "anexo_b.csv")
+            self.assertEqual(rt.buscar_anexo(carpeta, "C").name, "anexo_c.txt")
+
+    def test_el_nombre_gana_sobre_el_encabezado(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            Path(carpeta, "anexo_a.txt").write_text("# ANEXO A", encoding="utf-8")
+            Path(carpeta, "otro.txt").write_text("# ANEXO A", encoding="utf-8")
+            self.assertEqual(rt.buscar_anexo(carpeta, "A").name, "anexo_a.txt")
 
     def test_avisa_si_falta_o_si_hay_dos(self):
         with tempfile.TemporaryDirectory() as carpeta:
