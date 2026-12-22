@@ -23,12 +23,13 @@ Las horas son de Colombia. El turno empieza el lunes 19 de octubre a las 7:30 a.
 | Hora | Qué hago |
 |---|---|
 | 7:30 | Reviso los correos de los clientes, empezando por el de la coordinadora de facturación. |
-| 7:35 | Le respondo rápido a la coordinadora de facturación: estamos revisando el caso y, en el transcurso de las siguientes 2 horas, la estaré actualizando. |
 | 7:30 a 7:50 | Reviso el tablero de ejecuciones, los logs y el estado de las colas. |
 | 7:50 a 8:00 | Escalo a la Dirección de Operaciones de Producto lo que se describe abajo. |
 | 7:50 a 8:00 | Abro el ticket y le hago las preguntas al RPA developer. |
+| 7:50 a 8:00 | Le hago mis dos preguntas al líder técnico. |
+| 8:00 | Le respondo a la coordinadora de facturación (mensaje 3b de `CLIENTE.md`). |
 | 8:00 a 9:30 | Doy seguimiento a mis mensajes. Luego reviso constantemente el estado de los bots, en especial si siguen acumulando mensajes en sus colas dead-letter, y estoy pendiente de sus logs y del tablero. |
-| 8:10 | Le escribo al cliente de facturación electrónica (ver abajo). |
+| 8:30 | Le escribo al cliente de facturación electrónica (ver abajo). |
 | 9:30 | Le actualizo a la coordinadora de facturación los hallazgos y las respuestas que haya dado el equipo. |
 
 ### Cuándo escalo y a quién
@@ -36,20 +37,25 @@ Las horas son de Colombia. El turno empieza el lunes 19 de octubre a las 7:30 a.
 Escalo a las 7:50, con los hallazgos de la revisión.
 
 **Dirección de Operaciones de Producto**
-- **Memoria del servidor del bot de radicación:** les pido que la aumenten. No arregla el problema, pero lo contiene y puede dar una ventana para sacar las facturas pendientes: las 1030 que muestra el estado de colas y las que hayan llegado hasta ese momento.
+- **Memoria del servidor del bot de radicación:** les pido que la aumenten antes de las 9:00, porque el cierre del cliente es el miércoles 21 y el bot necesita tiempo para sacar las facturas pendientes: las 1030 que muestra el estado de colas y las que hayan llegado hasta ese momento. No arregla el problema, pero lo contiene y da esa ventana.
 - **Logs de `bot_radicacion_eps` anteriores al 17 de octubre:** para identificar el tamaño de los lotes y ver si la falla se debe a eso. Es un dato que le serviría al RPA developer.
 - **Base de datos `rpa-prod-db`:** les pregunto si la comparten otros bots.
 - **Logs de `bot_autorizaciones` del 16, 17, 18 y 19 de octubre:** incluyo el 16 para ver cómo se ve un procesamiento normal del bot. También busco si la lentitud del portal de la EPS se presentó en este bot.
-- **Logs de `bot_informes_internos` del 14 al 19 de octubre:** para encontrar más pistas del error de plantilla no encontrada y poder armar un ticket o una mejor hipótesis. Incluyo el 14 para saber si tiene el mismo patrón que los demás días.
+- **Logs de `bot_informes_internos` del 14 al 19 de octubre:** para encontrar más pistas del error de plantilla no encontrada y completar el ticket o armar una mejor hipótesis. Incluyo el 14 para saber si tiene el mismo patrón que los demás días.
 
 **RPA developer**
 - **Ticket por la memoria de `bot_radicacion_eps`:** que revise y corrija la causa de la acumulación de memoria. Le entrego mis hallazgos para que él y la Dirección de Operaciones de Producto vuelvan a ejecutar el bot cuando esté solucionado. Yo no me encargo de volver a ejecutarlo.
-- **Datos de pacientes en el log:** le pido que el log enmascare el documento, el nombre y el diagnóstico de los pacientes, para que no se sigan filtrando.
+- **Datos de pacientes en el log:** le pido que el bot deje de escribir en el log el documento, el nombre y el diagnóstico de los pacientes de aquí en adelante. Los logs viejos que ya los tienen los escalo a quien vea la protección de datos en DSI. Como no sé quién es, se lo pregunto al líder técnico.
 - **NIT de `bot_facturacion_electronica`:** le pregunto si hizo algún cambio en el bot el 15 de octubre, para saber si el error del NIT inválido viene de algo interno o del cliente.
 - **Duración de `bot_autorizaciones`:** le pregunto si hizo algún cambio en el bot el 17 de octubre que haga que la duración promedio de sus ejecuciones esté aumentando.
+- **Plantilla de `bot_informes_internos`:** que revise el error de la plantilla 'resumen_v2' no encontrada.
+
+**Líder técnico**
+- **Protección de datos:** le pregunto quién ve la protección de datos en DSI, para escalarle los logs viejos que ya tienen datos de pacientes.
+- **Contacto del cliente de facturación electrónica:** se lo pido antes de escribirle al cliente a las 8:30.
 
 **Cliente de facturación electrónica**
-- A las 8:10 le escribo un correo para avisarle que hay 3200 facturas retenidas porque el NIT del prestador no coincide con el registrado ante la EPS, y que ya lo estamos revisando para saber de dónde viene. Le digo que el resto de sus facturas sigue saliendo normal y que le escribo a las 12:00 con avances.
+- Antes de escribirle, le pido el contacto al líder técnico. A las 8:30 le escribo un correo para avisarle que hay 3200 facturas retenidas porque el NIT del prestador no coincide con el registrado ante la EPS, y que ya lo estamos revisando para saber de dónde viene. Le digo que el resto de sus facturas sigue saliendo normal y que le escribo a las 12:00 con avances.
 
 ## 3. Qué no voy a hacer, y por qué
 

@@ -29,6 +29,11 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 - Su argumento de la memoria liberada me llevó a tratar la base de datos como independiente. Después él mismo señaló que eso solo descarta la sobrecarga, no toda relación.
 - Dijo que las 02:00 del tablero no coincidían con el log en ninguna zona horaria. Al cruzar fecha y duración, sí encajan con UTC, con 10 minutos de adelanto.
 
+**Señalado por el agente y ajustado en `TRIAGE.md` y `CLIENTE.md`:**
+- El plan no tenía el correo de las 8:00 a la coordinadora que pide el enunciado. Quité el acuse de las 7:35 y puse esa respuesta a las 8:00.
+- El mensaje a la Dirección de Operaciones de Producto (`CLIENTE.md`, 3a) afirmaba que el bot se quedó sin memoria tres noches seguidas y a la vez pedía los logs del 18 y el 19 para confirmarlo. Decidí no pedirlos, en ningún documento: me apoyo en la nota del Anexo A, que dice que esos días repiten el patrón del 17.
+- "Limpiar los logs" mezclaba dos cosas. Ahora el ticket al RPA developer es para que el bot deje de escribir datos de pacientes, y los logs viejos los escalo a quien vea la protección de datos en DSI.
+
 **Mío:**
 - Pensé que había más bots corriendo en el mismo servidor y que entre todos acumularon la memoria. Lo descarté: el log muestra que la memoria creció de forma progresiva durante la ejecución del bot (91%, 96%, 99%) y que al caer el propio bot usaba el 92%.
 - Primero traté la falla de la base de datos como un problema independiente. Lo corregí: es una consecuencia de la caída del bot, porque los errores de conexión solo aparecen después de ella.
@@ -43,7 +48,7 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 | Tema | Qué sé o supongo | A quién le pregunto |
 |---|---|---|
 | Falla de la base de datos | Hipótesis comprobada con el log del bot: es consecuencia de su caída. Los errores de conexión solo aparecen después, y según la nota el patrón se repite el 18 y el 19, lo que no es azar. Falta saber si otros bots usan la misma base, como `bot_autorizaciones` | Dirección de Operaciones de Producto |
-| Logs del 18 y 19 de octubre | La nota dice que repiten el patrón, pero no los he visto | Dirección de Operaciones de Producto |
+| Logs del 18 y 19 de octubre | Cerrado: me apoyo en la nota, que dice que repiten el patrón del 17. No pido los logs | — |
 | Zona horaria del tablero | Supuesto: UTC. El archivo no lo dice, pero la ejecución del 17 de octubre coincide en fecha y duración con el log | Dirección de Operaciones de Producto |
 | Arranque 10 minutos antes | No sé si es intencional | Dirección de Operaciones de Producto |
 | Bots cada 2 y cada 4 horas | No sé a qué hora exacta corren ni en qué servidor | Dirección de Operaciones de Producto |
@@ -60,7 +65,6 @@ Claude Code (modelo Claude Opus 5.5) en VS Code, como agente con acceso al repos
 
 ## Qué dejé por fuera
 Por falta de tiempo, estos pedidos no entraron en el plan de las primeras 2 horas (`TRIAGE.md`):
-- Los logs de `bot_radicacion_eps` del 18 y el 19 de octubre, para confirmar que repiten el patrón del 17.
 - Preguntarle a la Dirección de Operaciones de Producto si el arranque 10 minutos antes de lo programado es intencional.
 - Preguntarle al RPA developer si los 18 mensajes de la dead-letter de `bot_informes_internos` se deben a reintentos, cuando el tablero solo muestra 5 días fallidos.
 

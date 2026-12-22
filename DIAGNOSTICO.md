@@ -43,7 +43,7 @@ El log está en UTC. Colombia es UTC-5, por eso la ejecución del 17 de octubre 
 | 03:02:49 | 22:02:49 | Se alcanza el máximo de reintentos y el supervisor detiene el bot con 812 de 1842 facturas radicadas. |
 | 03:02:50 | 22:02:50 | La ejecución termina en estado FAILED. |
 
-**18 y 19 de octubre:** según la nota del Anexo A, el log de esos días contiene el mismo patrón y el bot no volvió a completar una ejecución. Le pediría esos logs a la Dirección de Operaciones de Producto para confirmarlo.
+**18 y 19 de octubre:** según la nota del Anexo A, el log de esos días contiene el mismo patrón y el bot no volvió a completar una ejecución. Me apoyo en esa nota para darlo por confirmado, sin pedir esos logs.
 
 **Por confirmar: la lentitud del portal de la EPS.** Aparece 2 minutos después de que la memoria llega al 96%, así que parece una consecuencia de la sobrecarga del servidor. Pero el log de un solo bot no basta para descartar que el portal estuviera lento para todos. Le pediría a la Dirección de Operaciones de Producto los logs de los demás bots a esa misma hora, empezando por `bot_autorizaciones` (ver sección 4), para ver si también registraron el aviso.
 
@@ -89,7 +89,7 @@ El log no dice por qué creció el consumo. Lo más probable es un error de desa
 - **Hipótesis:** deja de responder como consecuencia de la caída del bot.
 - **Prueba:** revisé en el log en qué momento aparecen los errores de conexión con `rpa-prod-db`.
 - **Resultado:** no hay ninguno antes de la caída del bot (02:31:14). El primero aparece 8 segundos después y se repiten hasta que el bot se detiene. Según la nota del Anexo A, el mismo patrón se repite el 18 y el 19.
-- **Falta:** pedirle a la Dirección de Operaciones de Producto los logs del 18 y el 19, y preguntarle si otros bots usan la misma base, como `bot_autorizaciones`, que no falló esos días. Si la usan y funcionaron, la base estaba disponible para ellos y se descarta por completo una falla independiente.
+- **Falta:** preguntarle a la Dirección de Operaciones de Producto si otros bots usan la misma base, como `bot_autorizaciones`, que no falló esos días. Si la usan y funcionaron, la base estaba disponible para ellos y se descarta por completo una falla independiente.
 
 **Bot de informes internos: ¿cuándo empezó a fallar y por qué?**
 - **Hipótesis:** el bot empezó a fallar el 14 de octubre.
