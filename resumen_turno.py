@@ -20,6 +20,23 @@ OCULTO = "***"
 AUMENTO_MAXIMO = 50  # porcentaje
 MAXIMO_DEAD_LETTER = 100  # mensajes; una cola con exactamente 100 no se lista
 
+# Mejora: alerta de colas por prioridad.
+# Una dead-letter alerta si tiene MAS mensajes que el umbral de su nivel de servicio.
+UMBRAL_POR_NIVEL = {"Elite": 0, "Critical": 10, "Standard": 100, "Standby": 150}
+# Orden de prioridad. Un nivel que no esta aqui se trata como desconocido:
+# va primero y usa el umbral mas estricto, para que nunca quede escondido.
+ORDEN_DE_NIVELES = ["Desconocido", "Elite", "Critical", "Standard", "Standby"]
+TASA_QUE_NO_REFLEJA = 90  # porcentaje: con esta tasa o mas, el tablero parece sano
+# A que bot pertenece cada cola. No se deduce del nombre porque no siempre cuadra.
+COLA_A_BOT = {
+    "q.radicacion.eps": "bot_radicacion_eps",
+    "q.facturacion.electronica": "bot_facturacion_electronica",
+    "q.facturacion.electronica.dlq": "bot_facturacion_electronica",
+    "q.autorizaciones": "bot_autorizaciones",
+    "q.kardex": "bot_kardex_medicamentos",
+    "q.informes.internos.dlq": "bot_informes_internos",
+}
+
 # Nombre de archivo de cada anexo. Si no existe, se busca por el encabezado.
 NOMBRES = {"A": "anexo_a.txt", "B": "anexo_b.csv", "C": "anexo_c.txt"}
 
@@ -158,6 +175,8 @@ def leer_tablero(lineas):
         alias.setdefault(cliente, f"Cliente {len(alias) + 1}")
         filas.append({
             "bot": f"{fila['bot'].strip()} ({alias[cliente]})",
+            "nombre": fila["bot"].strip(),
+            "nivel": fila["nivel_servicio"].strip(),
             "horario": fila["schedule_esperado"].strip(),
             "fecha": datetime.strptime(fila["fecha"].strip(), "%Y-%m-%d"),
             "esperadas": numero(fila["ejecuciones_esperadas"]) or 0,
@@ -256,6 +275,65 @@ def dead_letter_llenas(colas):
     ]
 
 
+# ---------- Mejora: alerta de colas por prioridad ----------
+
+def datos_por_bot(filas):
+    """Para cada bot del tablero: su etiqueta con el cliente oculto, su nivel y su tasa.
+
+    La tasa es la del ultimo dia en que se esperaba que corriera. Un dia sin
+    ejecuciones esperadas trae 0% y haria parecer que fallo.
+    """
+    bots = {}
+    for fila in filas:  # vienen ordenadas por fecha, asi que la ultima gana
+        dato = bots.setdefault(fila["nombre"], {"tasa": None})
+        dato["etiqueta"] = fila["bot"]
+        dato["nivel"] = fila["nivel"]
+        if fila["esperadas"] > 0:
+            dato["tasa"] = fila["tasa"]
+    return bots
+
+
+def nivel_conocido(nivel):
+    return nivel if nivel in UMBRAL_POR_NIVEL else "Desconocido"
+
+
+def alertas_de_colas(colas, filas, cola_a_bot=COLA_A_BOT):
+    """Devuelve (alertas ordenadas por prioridad, dead-letters con mensajes bajo su umbral)."""
+    bots = datos_por_bot(filas)
+    alertas = []
+    bajo_umbral = []
+    for cola in colas:
+        bot = bots.get(cola_a_bot.get(cola["nombre"]))
+        nivel = nivel_conocido(bot["nivel"]) if bot else "Desconocido"
+        fila = {
+            "nivel": nivel,
+            "bot": bot["etiqueta"] if bot else "(bot desconocido)",
+            "cola": cola["nombre"],
+            "mensajes": cola["listos"],
+            "edad": cola["edad"],
+            "tasa": bot["tasa"] if bot else None,
+            "no_lo_refleja": False,
+        }
+
+        if es_dead_letter(cola):
+            umbral = UMBRAL_POR_NIVEL.get(nivel, 0)
+            fila["umbral"] = umbral
+            if cola["listos"] > umbral:
+                fila["problema"] = f"dead-letter > {umbral}"
+                tasa = fila["tasa"]
+                fila["no_lo_refleja"] = tasa is not None and tasa >= TASA_QUE_NO_REFLEJA
+                alertas.append(fila)
+            elif cola["listos"] > 0:
+                bajo_umbral.append(fila)
+        elif cola["listos"] > 0 and cola["consumidores"] == 0:
+            fila["problema"] = "sin consumidores"
+            alertas.append(fila)
+
+    # Primero por nivel de servicio y, dentro de cada nivel, por cantidad de mensajes.
+    alertas.sort(key=lambda f: (ORDEN_DE_NIVELES.index(f["nivel"]), -f["mensajes"]))
+    return alertas, bajo_umbral
+
+
 # ---------- Salida ----------
 
 def resumen_anexo_a(lineas):
@@ -322,6 +400,36 @@ def resumen_anexo_c(lineas):
     return "\n".join(salida)
 
 
+def resumen_alerta(lineas_tablero, lineas_colas, cola_a_bot=COLA_A_BOT):
+    colas = leer_colas(lineas_colas)
+    alertas, bajo_umbral = alertas_de_colas(colas, leer_tablero(lineas_tablero), cola_a_bot)
+    salida = [
+        "MEJORA - ALERTA DE COLAS POR PRIORIDAD (cruza el tablero con el estado de colas)",
+        "",
+        f"6. Alertas: {len(alertas)}",
+    ]
+
+    titulos = ["Nivel", "Bot (cliente)", "Cola", "Problema", "Mensajes", "Mas antiguo", "Tasa ultimo dia"]
+    filas = []
+    for f in alertas:
+        tasa = "sin dato" if f["tasa"] is None else f"{f['tasa']:g}%"
+        if f["no_lo_refleja"]:
+            tasa += "  <- la tasa no lo refleja"
+        filas.append([f["nivel"], f["bot"], f["cola"], f["problema"], str(f["mensajes"]), f["edad"], tasa])
+
+    if filas:
+        # Ancho de cada columna: el del texto mas largo, para que la tabla quede alineada.
+        anchos = [max(len(fila[i]) for fila in [titulos] + filas) for i in range(len(titulos))]
+        for fila in [titulos] + filas:
+            salida.append("   " + "  ".join(texto.ljust(ancho) for texto, ancho in zip(fila, anchos)).rstrip())
+
+    for f in bajo_umbral:
+        salida.append(
+            f"   Sin alerta: {f['cola']} ({f['nivel']}, {f['mensajes']} mensajes, umbral {f['umbral']})"
+        )
+    return "\n".join(salida)
+
+
 def main():
     carpeta = Path(sys.argv[1]) if len(sys.argv) > 1 else CARPETA_POR_DEFECTO
     codigo = 0
@@ -332,6 +440,15 @@ def main():
         except (OSError, ValueError) as error:
             print(f"ERROR: {error}", file=sys.stderr)
             codigo = 1
+
+    # La mejora necesita dos archivos a la vez: el tablero (B) y el estado de colas (C).
+    try:
+        tablero = leer_lineas(buscar_anexo(carpeta, "B"))
+        colas = leer_lineas(buscar_anexo(carpeta, "C"))
+        print(resumen_alerta(tablero, colas))
+    except (OSError, ValueError) as error:
+        print(f"ERROR en la alerta de colas: {error}", file=sys.stderr)
+        codigo = 1
     return codigo
 
 

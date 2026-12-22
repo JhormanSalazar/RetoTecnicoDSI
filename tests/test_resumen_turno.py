@@ -181,6 +181,95 @@ class PruebasColas(unittest.TestCase):
         self.assertEqual(nombres, ["q.prueba.llena.dlq"])
 
 
+# Mejora: tablero y colas inventados para la alerta por prioridad.
+# bot_critico tiene un ultimo dia sin ejecuciones esperadas (0%): su tasa debe seguir siendo 92%.
+TABLERO_ALERTA = f"""\
+{COLUMNAS}
+bot_elite,Clinica Inventada,Elite,diario 01:00,2030-01-01,1,1,0,100%,10
+bot_critico,IPS Ficticia,Critical,cada 2h L-D,2030-01-01,12,11,1,92%,5
+bot_critico,IPS Ficticia,Critical,cada 2h L-D,2030-01-02,0,0,0,0%,-
+bot_estandar,IPS Ficticia,Standard,diario 03:00,2030-01-01,1,0,1,0%,4
+bot_reserva,IPS Ficticia,Standby,diario 04:00,2030-01-01,1,0,1,0%,2
+""".splitlines()
+
+# q.elite            Elite, mensajes y 0 consumidores    -> alerta
+# q.elite.dlq        Elite, 1 mensaje (umbral 0)          -> alerta, la tasa (100%) no lo refleja
+# q.critico          Critical, mensajes y 1 consumidor    -> sin alerta
+# q.critico.dlq      Critical, 11 mensajes (umbral 10)    -> alerta, la tasa (92%) no lo refleja
+# q.estandar         Standard, mensajes y 0 consumidores  -> alerta (en cualquier nivel)
+# q.estandar.dlq     Standard, exactamente 100            -> sin alerta, se muestra bajo el umbral
+# q.estandar.b.dlq   Standard, 101 mensajes               -> alerta
+# q.reserva.dlq      Standby, exactamente 150             -> sin alerta, se muestra bajo el umbral
+# q.reserva.b.dlq    Standby, 151 mensajes                -> alerta, va al final
+# q.huerfana.dlq     no esta en la lista cola -> bot      -> alerta como Desconocido, va primero
+COLAS_ALERTA = """\
+cola                 mensajes_listos  sin_confirmar  consumidores  edad_mensaje_mas_antiguo
+q.elite                            5              0             0   10 minutos
+q.elite.dlq                        1              0             0   1 hora
+q.critico                          7              0             1   2 minutos
+q.critico.dlq                     11              0             0   2 dias 1 hora
+q.estandar                         3              0             0   4 horas
+q.estandar.dlq                   100              0             0   3 dias
+q.estandar.b.dlq                 101              0             0   1 dia
+q.reserva.dlq                    150              0             0   6 horas
+q.reserva.b.dlq                  151              0             0   7 horas
+q.huerfana.dlq                     1              0             0   5 minutos
+""".splitlines()
+
+COLA_A_BOT_PRUEBA = {
+    "q.elite": "bot_elite",
+    "q.elite.dlq": "bot_elite",
+    "q.critico": "bot_critico",
+    "q.critico.dlq": "bot_critico",
+    "q.estandar": "bot_estandar",
+    "q.estandar.dlq": "bot_estandar",
+    "q.estandar.b.dlq": "bot_estandar",
+    "q.reserva.dlq": "bot_reserva",
+    "q.reserva.b.dlq": "bot_reserva",
+}
+
+
+class PruebasAlertaDeColas(unittest.TestCase):
+    def setUp(self):
+        colas = rt.leer_colas(COLAS_ALERTA)
+        filas = rt.leer_tablero(TABLERO_ALERTA)
+        self.alertas, self.bajo_umbral = rt.alertas_de_colas(colas, filas, COLA_A_BOT_PRUEBA)
+
+    def test_alerta_segun_el_umbral_de_cada_nivel(self):
+        con_alerta = {f["cola"] for f in self.alertas}
+        self.assertEqual(
+            con_alerta,
+            {"q.elite", "q.elite.dlq", "q.critico.dlq", "q.estandar", "q.estandar.b.dlq",
+             "q.reserva.b.dlq", "q.huerfana.dlq"},
+        )
+
+    def test_ordena_por_nivel_y_luego_por_mensajes(self):
+        orden = [f["cola"] for f in self.alertas]
+        self.assertEqual(
+            orden,
+            ["q.huerfana.dlq", "q.elite", "q.elite.dlq", "q.critico.dlq", "q.estandar.b.dlq", "q.estandar",
+             "q.reserva.b.dlq"],
+        )
+
+    def test_marca_cuando_la_tasa_no_lo_refleja(self):
+        marcadas = [f["cola"] for f in self.alertas if f["no_lo_refleja"]]
+        self.assertEqual(marcadas, ["q.elite.dlq", "q.critico.dlq"])
+
+    def test_usa_la_tasa_del_ultimo_dia_con_ejecuciones_esperadas(self):
+        critico = next(f for f in self.alertas if f["cola"] == "q.critico.dlq")
+        self.assertEqual(critico["tasa"], 92)
+
+    def test_muestra_la_dead_letter_que_queda_bajo_el_umbral(self):
+        self.assertEqual([f["cola"] for f in self.bajo_umbral], ["q.estandar.dlq", "q.reserva.dlq"])
+
+    def test_el_resumen_no_muestra_nombres_de_clientes(self):
+        resumen = rt.resumen_alerta(TABLERO_ALERTA, COLAS_ALERTA, COLA_A_BOT_PRUEBA)
+        self.assertNotIn("Inventada", resumen)
+        self.assertNotIn("Ficticia", resumen)
+        self.assertIn("bot_elite (Cliente 1)", resumen)
+        self.assertIn("6. Alertas: 7", resumen)
+
+
 class PruebasBuscarAnexo(unittest.TestCase):
     def test_encuentra_cada_archivo_por_su_encabezado(self):
         with tempfile.TemporaryDirectory() as carpeta:
