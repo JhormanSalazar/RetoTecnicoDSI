@@ -43,3 +43,11 @@ ANEXO C - ESTADO DE COLAS
 
    Colas dead-letter con mas de 100 mensajes: 1
    q.facturacion.electronica.dlq: 3200 mensajes, mas antiguo: 4 dias 2 horas
+
+MEJORA - ALERTA DE COLAS POR PRIORIDAD (cruza el tablero con el estado de colas)
+
+6. Alertas: 2
+   Nivel     Bot (cliente)                            Cola                           Problema          Mensajes  Mas antiguo     Tasa ultimo dia
+   Elite     bot_radicacion_eps (Cliente 1)           q.radicacion.eps               sin consumidores  1030      2 dias 9 horas  0%
+   Critical  bot_facturacion_electronica (Cliente 2)  q.facturacion.electronica.dlq  dead-letter > 10  3200      4 dias 2 horas  92%  <- la tasa no lo refleja
+   Sin alerta: q.informes.internos.dlq (Standard, 18 mensajes, umbral 100)

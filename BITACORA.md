@@ -36,7 +36,7 @@ Reglas generales: Python 3 con solo la biblioteca estándar, un solo script en l
 - Yo pedí los casos límite del Anexo C: una dead-letter con exactamente 100 mensajes y una cola de trabajo con mensajes y un consumidor, que no deben salir. Los demás los propuso el agente: un aumento de justo 50% que no se lista, un día sin ejecuciones esperadas, un ERROR que en Colombia cae el día anterior y variantes de escritura de los datos de pacientes.
 
 ## Cómo verifiqué cada entrega
-- Las pruebas automáticas usan datos inventados y pasan (18 hasta ahora).
+- Las pruebas automáticas usan datos inventados y pasan (24 hasta ahora).
 - El conteo de líneas por nivel se comparó con un conteo aparte hecho con `grep`, y coincidió.
 - Verifiqué que la salida de los cinco puntos, de los anexos A, B y C, cuadrara con mi análisis previo hecho a mano (tabla de arriba). En el Anexo C, además, revisé que el código cumpliera cada regla que le di.
 - Corrí el script sobre los anexos reales y la salida no mostró datos de pacientes ni nombres de clientes.
